@@ -6,6 +6,7 @@ Full notes for every release. The desktop user guide is in [docs/USER_GUIDE.txt]
 
 - Folders above the one you scan are no longer read for series names. A "(DT6 - read by ...)" folder could pick up a series from a parent folder outside the scan.
 - GitHub workflows updated to the current (Node 24) versions of their actions.
+- Each release now also gets a Windows zip and a Docker zip. docker-compose.yml can build the image itself (`build: .`).
 
 ## 3.9 — Web version for Docker, new logo and icon
 

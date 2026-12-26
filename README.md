@@ -87,8 +87,11 @@ Audiobookshelf and Calibre read it ("Sword of Truth #1").
 2. `py -m pip install mutagen` (reads audio tags and running times; recommended).
 3. Double-click `shelf_sweeper.pyw`.
 
-To make a single `ShelfSweeper.exe` with the icon, double-click `build_exe.bat`. A ready-made exe is also
-attached to each [release](https://github.com/gmwestrup/shelf-sweeper/releases).
+To make a single `ShelfSweeper.exe` with the icon, double-click `build_exe.bat`.
+
+**Or skip Python:** each [release](https://github.com/gmwestrup/shelf-sweeper/releases) has `ShelfSweeper.exe`
+on its own, and `shelf-sweeper-windows-vX.Y.zip` with the exe, the user guide and the script.
+A `shelf-sweeper-docker-vX.Y.zip` with the Docker files is there too.
 
 Step by step instructions: [docs/USER_GUIDE.txt](docs/USER_GUIDE.txt).
 
@@ -137,7 +140,8 @@ Using it:
 4. Press **Copy books**. A CSV report is saved in the clean folder, and **Download CSV** gets the preview
    at any time.
 
-Build it yourself instead of pulling: `docker build -t shelf-sweeper .`
+Build it yourself instead of pulling: remove the `#` before `build: .` in `docker-compose.yml` and run
+`docker compose up -d --build`. The Docker zip on each release has everything needed for that.
 
 ## Repository
 
@@ -149,11 +153,12 @@ assets/                  logo and icons (SVG sources, PNG, ICO)
 docs/                    user guide and the pictures in this README
 tests_shelf_sweeper.py   211 checks against made-up folders: python tests_shelf_sweeper.py
 Dockerfile, docker-compose.yml, docker-entrypoint.sh
-.github/workflows/       tests, Docker image to ghcr.io, Windows exe on each release tag
+.github/workflows/       tests, Docker image to ghcr.io, exe and zips on each release tag
 ```
 
 Releases: change `APP_VERSION` in `shelf_sweeper.pyw`, commit, then tag `vX.Y` and push the tag. GitHub
-builds `ghcr.io/gmwestrup/shelf-sweeper:latest` and `:X.Y`, and attaches `ShelfSweeper.exe` to the release.
+builds `ghcr.io/gmwestrup/shelf-sweeper:latest` and `:X.Y`, and attaches `ShelfSweeper.exe`,
+`shelf-sweeper-windows-vX.Y.zip` and `shelf-sweeper-docker-vX.Y.zip` to the release.
 
 ## License
 

@@ -2,6 +2,7 @@
 services:
   shelf-sweeper:
     image: ghcr.io/gmwestrup/shelf-sweeper:latest
+    # build: .           # build from these files instead of pulling (docker compose up -d --build)
     container_name: shelf-sweeper
     restart: unless-stopped
     ports:
