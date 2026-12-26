@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelf Sweeper</title>
+<link rel="icon" href="/assets/icon.png">
+<style>
+:root {
+  --teal: #1F4E5F; --teal-d: #12323E; --amber: #F6C453; --amber-d: #C9822B; --coral: #E86A50; --sage: #7FC4AE;
+  --bg: #F6F3EE; --panel: #FFFFFF; --ink: #1D2A30; --muted: #5F737B; --line: #E3DDD3; --row: #FBF9F5;
+  --held: #FFF4D6; --cant: #ECE4F6; --cant-ink: #5A4A78; --dup: #EEF0F1; --done: #E4F4EC; --err: #FFE1DB;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0F171B; --panel: #16222A; --ink: #E8E2D8; --muted: #93A6AD; --line: #26363F; --row: #1A2830;
+          --held: #3A3220; --cant: #2E2840; --cant-ink: #CDBDF0; --dup: #1E2A31; --done: #173229; --err: #45231D; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+       background: var(--bg); color: var(--ink); }
+header { display: flex; align-items: center; gap: 14px; padding: 10px 20px; background: linear-gradient(90deg, var(--teal-d), var(--teal));
+         color: #F4E9D8; }
+header img { width: 40px; height: 40px; }
+header h1 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -.2px; }
+header h1 span { color: var(--amber); }
+header .ver { opacity: .7; font-size: 13px; }
+header .spacer { flex: 1; }
+header .mounts { font-size: 12px; opacity: .8; text-align: right; }
+main { display: grid; grid-template-columns: 380px 1fr; gap: 16px; padding: 16px 20px; align-items: start; }
+@media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.panel + .panel { margin-top: 14px; }
+.panel h2 { margin: 0 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
+.step { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--amber);
+        color: var(--teal-d); font-weight: 700; font-size: 12px; margin-right: 6px; }
+.browser { border: 1px solid var(--line); border-radius: 8px; max-height: 260px; overflow: auto; background: var(--row); }
+.crumbs { font-size: 12px; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); word-break: break-all; }
+.crumbs a { color: var(--teal); cursor: pointer; text-decoration: none; }
+@media (prefers-color-scheme: dark) { .crumbs a { color: var(--amber); } }
+.dir { display: flex; align-items: center; gap: 6px; padding: 4px 8px; cursor: pointer; border-bottom: 1px solid var(--line); }
+.dir:hover { background: var(--panel); }
+.dir .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dir button { padding: 1px 8px; font-size: 12px; }
+.chips { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.chip { display: flex; gap: 6px; align-items: center; background: var(--row); border: 1px solid var(--line); border-radius: 6px;
+        padding: 3px 8px; font-size: 12.5px; }
+.chip span { flex: 1; word-break: break-all; }
+.chip b { cursor: pointer; color: var(--coral); }
+button { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 7px; padding: 6px 12px;
+         cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--teal); }
+button:disabled { opacity: .5; cursor: default; }
+button.primary { background: var(--teal); color: #fff; border-color: var(--teal); font-weight: 600; }
+button.go { background: var(--amber); color: var(--teal-d); border-color: var(--amber-d); font-weight: 700; }
+button.stop { background: var(--coral); color: #fff; border-color: var(--coral); }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg label { padding: 5px 12px; cursor: pointer; }
+.seg input { display: none; }
+.seg input:checked + span { font-weight: 700; color: var(--teal); }
+@media (prefers-color-scheme: dark) { .seg input:checked + span { color: var(--amber); } }
+.opts label { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0; font-size: 13px; }
+.opts input[type=checkbox] { margin-top: 3px; }
+.opts select { font: inherit; padding: 2px 4px; border-radius: 5px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+details summary { cursor: pointer; color: var(--muted); margin: 6px 0; }
+input[type=text], input[type=search] { font: inherit; padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel);
+         color: var(--ink); width: 100%; }
+.bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin: 8px 0 4px; }
+.bar div { height: 100%; width: 0; background: linear-gradient(90deg, var(--amber), var(--coral)); transition: width .3s; }
+.log { font: 12px/1.4 ui-monospace, Consolas, monospace; background: var(--row); border: 1px solid var(--line); border-radius: 8px;
+       height: 150px; overflow: auto; padding: 6px 8px; white-space: pre-wrap; color: var(--muted); }
+.summary { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.pill { border: 1px solid var(--line); border-radius: 20px; padding: 3px 11px; font-size: 12.5px; cursor: pointer; background: var(--panel); }
+.pill.on { background: var(--teal); color: #fff; border-color: var(--teal); }
+.pill b { font-weight: 700; }
+.tablewrap { overflow: auto; max-height: calc(100vh - 250px); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th { position: sticky; top: 0; background: var(--panel); text-align: left; padding: 7px 8px; border-bottom: 2px solid var(--line);
+     font-size: 12px; color: var(--muted); z-index: 1; white-space: nowrap; }
+td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr { background: var(--panel); }
+tr:hover td { background: var(--row); cursor: pointer; }
+tr.held td { background: var(--held); }
+tr.cant td { background: var(--cant); color: var(--cant-ink); }
+tr.dup td, tr.off td { background: var(--dup); color: var(--muted); }
+tr.done td { background: var(--done); }
+tr.err td { background: var(--err); }
+td.num { text-align: right; white-space: nowrap; }
+td.flags { color: var(--muted); font-size: 12px; max-width: 360px; }
+td.dest { color: var(--muted); font-size: 12px; max-width: 320px; overflow-wrap: anywhere; }
+td.au { min-width: 120px; }
+#transfer { font: inherit; padding: 5px 6px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+.status { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .3px; white-space: nowrap; }
+.empty { padding: 40px; text-align: center; color: var(--muted); }
+.more { padding: 10px; text-align: center; }
+dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); width: min(620px, 94vw); padding: 18px 20px; }
+dialog::backdrop { background: rgba(10, 20, 25, .45); }
+dialog h3 { margin: 0 0 12px; }
+dialog .f { display: grid; grid-template-columns: 130px 1fr; gap: 8px 10px; align-items: center; }
+dialog .src { color: var(--muted); font-size: 12px; margin-top: 10px; word-break: break-all; }
+dialog .fl { color: var(--muted); font-size: 12px; margin-top: 6px; }
+.toast { position: fixed; bottom: 18px; right: 18px; background: var(--teal-d); color: #fff; padding: 10px 16px; border-radius: 9px;
+         opacity: 0; transition: opacity .25s; pointer-events: none; max-width: 420px; }
+.toast.show { opacity: 1; }
+.warn { background: var(--err); border-radius: 8px; padding: 8px 10px; font-size: 13px; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="/assets/icon.png" alt="">
+  <h1>Shelf <span>Sweeper</span></h1>
+  <div class="ver" id="ver"></div>
+  <div class="spacer"></div>
+  <div class="mounts" id="mounts"></div>
+</header>
+<main>
+  <div>
+    <div id="warn"></div>
+    <div class="panel">
+      <h2><span class="step">1</span>What to sort</h2>
+      <div class="row" style="margin-bottom:10px">
+        <div class="seg">
+          <label><input type="radio" name="mode" value="audio" checked><span>Audiobooks</span></label>
+          <label><input type="radio" name="mode" value="ebook"><span>Ebooks</span></label>
+        </div>
+      </div>
+      <div class="browser" id="srcBrowser"></div>
+      <div class="chips" id="srcChips"></div>
+    </div>
+    <div class="panel">
+      <h2><span class="step">2</span>Where the clean library goes</h2>
+      <div class="browser" id="dstBrowser" style="max-height:170px"></div>
+      <div class="chips"><div class="chip"><span id="dstLabel">/clean</span></div></div>
+    </div>
+    <div class="panel opts">
+      <h2>Options</h2>
+      <label><input type="checkbox" data-o="hold_back">Hold back unsure books, leave out ones that can't be sorted</label>
+      <label><input type="checkbox" data-o="skip_duplicates">Skip duplicates (keep the best copy)</label>
+      <label><input type="checkbox" data-o="read_tags">Audiobooks: read embedded tags</label>
+      <label><input type="checkbox" data-o="audible_lookup">Audible lookup (internet) &nbsp;<select data-o="audible_region"></select></label>
+      <label><input type="checkbox" data-o="check_library">Check the clean library for books already there</label>
+      <details>
+        <summary>More options</summary>
+        <label><input type="checkbox" data-o="write_audio_opf">Write metadata.json + .opf for audiobooks</label>
+        <label><input type="checkbox" data-o="rename_tracks">Renumber audio tracks in order</label>
+        <label><input type="checkbox" data-o="check_runtime">Check audio length against stated runtime</label>
+        <label><input type="checkbox" data-o="write_epub_meta">Fix title/author/series inside EPUBs</label>
+        <label><input type="checkbox" data-o="best_format_only">Ebooks: keep only the best format</label>
+        <label><input type="checkbox" data-o="include_comics">Ebooks: include comics (.cbz/.cbr)</label>
+        <label><input type="checkbox" data-o="skip_non_book">Skip non-book folders (templates, fonts, courses...)</label>
+        <label>Ebook layout <select data-o="ebook_layout"><option value="folder">One folder per book (Calibre)</option><option value="flat">Loose files</option></select></label>
+        <label>Book folders <select data-o="seq_word"><option value="">Title only</option><option>Vol</option><option>Volume</option><option>Book</option></select></label>
+        <label><input type="checkbox" data-o="folder_year">Add year (only with Vol/Volume/Book)</label>
+        <label>Author folder <select data-o="author_folder"><option value="main">Main author only</option><option value="all">All authors</option></select></label>
+        <label><input type="checkbox" data-o="dup_action" data-on="move" data-off="leave">Move mode: sweep duplicates into "&lt;clean&gt; - Duplicates"</label>
+      </details>
+    </div>
+    <div class="panel">
+      <h2><span class="step">3</span>Go</h2>
+      <div class="row">
+        <button class="primary" id="btnScan">Scan</button>
+        <button class="go" id="btnCopy" disabled>Copy books</button>
+        <select id="transfer" title="Copy keeps the originals; Move removes them after a verified copy">
+          <option value="copy">Copy (keep originals)</option><option value="move">Move (remove originals)</option>
+        </select>
+        <button class="stop" id="btnStop" disabled>Stop</button>
+      </div>
+      <div class="bar"><div id="bar"></div></div>
+      <div class="row" style="justify-content:space-between;font-size:12px;color:var(--muted)">
+        <span id="phase">Ready</span><span id="pct"></span>
+      </div>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h2 style="margin:0">Preview</h2>
+      <div class="row">
+        <input type="search" id="search" placeholder="Search author, series, title..." style="width:260px">
+        <button id="btnInc" title="Tick the books shown">Tick shown</button>
+        <button id="btnExc" title="Untick the books shown">Untick shown</button>
+        <a href="/api/report.csv"><button id="btnCsv">Download CSV</button></a>
+      </div>
+    </div>
+    <div class="summary" id="summary"></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Copy</th><th>Status</th><th>Author</th><th>Series</th><th>#</th><th>Title</th><th>Files</th><th>Notes</th><th>Goes to</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty" id="empty">Pick one or more folders on the left and press <b>Scan</b>. Nothing is written until you press <b>Copy books</b>.</div>
+      <div class="more" id="more" hidden><button id="btnMore">Show more</button></div>
+    </div>
+  </div>
+</main>
+
+<dialog id="dlg">
+  <h3>Edit book</h3>
+  <div class="f">
+    <label>Author(s)</label><input type="text" id="eAuthors" placeholder="separate with ;  - first is the main author">
+    <label>Series</label><input type="text" id="eSeries">
+    <label>Number</label><input type="text" id="eIndex" style="width:120px">
+    <label>Title</label><input type="text" id="eTitle">
+    <label>Narrator</label><input type="text" id="eNarrator">
+    <span></span><label style="font-size:13px"><input type="checkbox" id="eStandalone"> No series (standalone)</label>
+  </div>
+  <div class="fl" id="eFlags"></div>
+  <div class="src" id="eSrc"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px">
+    <button id="eCancel">Cancel</button><button class="primary" id="eSave">Save</button>
+  </div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let cfg = {}, items = [], version = -1, logSeq = 0, filter = "all", shownLimit = 400, editing = null;
+let sources = [], dest = "", busy = false;
+
+async function api(url, body) {
+  const r = await fetch(url, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 3500); }
+
+function readOpts() {
+  const o = {};
+  document.querySelectorAll("[data-o]").forEach(el => {
+    const k = el.dataset.o;
+    if (el.type === "checkbox") o[k] = el.dataset.on ? (el.checked ? el.dataset.on : el.dataset.off) : el.checked;
+    else o[k] = el.value;
+  });
+  o.folder_style = o.seq_word ? "numbered" : "title";
+  o.transfer = $("#transfer").value;
+  return o;
+}
+function writeOpts(o) {
+  document.querySelectorAll("[data-o]").forEach(el => {
+    const k = el.dataset.o; if (!(k in o)) return;
+    if (el.type === "checkbox") el.checked = el.dataset.on ? o[k] === el.dataset.on : !!o[k];
+    else el.value = o[k];
+  });
+  $("#transfer").value = o.transfer || "copy";
+}
+function mode() { return document.querySelector("input[name=mode]:checked").value; }
+
+// ---------- folder browsers
+async function browse(which, path) {
+  const box = which === "dest" ? $("#dstBrowser") : $("#srcBrowser");
+  let j;
+  try { j = await api(`/api/browse?root=${which}&path=${encodeURIComponent(path)}`); }
+  catch (e) { box.innerHTML = `<div class="crumbs">${esc(e.message)}</div>`; return; }
+  const parts = j.path ? j.path.split("/") : [];
+  let crumbs = `<a data-p="">/${which === "dest" ? "clean" : "library"}</a>`;
+  parts.forEach((p, i) => crumbs += ` / <a data-p="${esc(parts.slice(0, i + 1).join("/"))}">${esc(p)}</a>`);
+  let h = `<div class="crumbs">${crumbs}${j.files ? ` &middot; ${j.files} file(s)` : ""}</div>`;
+  if (which === "source")
+    h += `<div class="dir"><span class="name"><i>this folder</i></span><button data-add="${esc(j.path)}">+ Add</button></div>`;
+  else
+    h += `<div class="dir"><span class="name"><i>use this folder</i></span><button data-use="${esc(j.path)}">Use</button></div>`;
+  for (const d of j.dirs) {
+    const p = j.path ? j.path + "/" + d : d;
+    h += `<div class="dir" data-open="${esc(p)}"><span class="name">&#128193; ${esc(d)}</span>` +
+         (which === "source" ? `<button data-add="${esc(p)}">+ Add</button>` : "") + `</div>`;
+  }
+  box.innerHTML = h;
+  box.onclick = ev => {
+    const t = ev.target.closest("[data-add],[data-use],[data-open],[data-p]");
+    if (!t) return;
+    if (t.dataset.add !== undefined) { ev.stopPropagation(); addSource(t.dataset.add); }
+    else if (t.dataset.use !== undefined) { dest = t.dataset.use; showDest(); }
+    else if (t.dataset.open !== undefined) browse(which, t.dataset.open);
+    else browse(which, t.dataset.p);
+  };
+}
+function addSource(p) { if (!sources.includes(p)) sources.push(p); showSources(); }
+function showSources() {
+  $("#srcChips").innerHTML = sources.length ? sources.map((s, i) =>
+    `<div class="chip"><span>/library${s ? "/" + esc(s) : ""}</span><b data-rm="${i}" title="Remove">&times;</b></div>`).join("")
+    : `<div class="chip" style="color:var(--muted)"><span>No folders picked yet - press + Add</span></div>`;
+  $("#srcChips").onclick = e => { const b = e.target.closest("[data-rm]"); if (b) { sources.splice(+b.dataset.rm, 1); showSources(); } };
+}
+function showDest() { $("#dstLabel").textContent = "/clean" + (dest ? "/" + dest : ""); }
+
+// ---------- preview table
+const STATUS = {"held for review": ["held", "Held"], "can't sort": ["cant", "Can't sort"], "duplicate": ["dup", "Duplicate"],
+                "other format": ["dup", "Other format"], "already in library": ["dup", "Already there"]};
+function rowClass(it) {
+  if (it.status.startsWith("ERROR")) return "err";
+  if (/^(copied|moved|exists)/.test(it.status)) return "done";
+  if (STATUS[it.status]) return STATUS[it.status][0];
+  return it.include ? "" : "off";
+}
+function matches(it) {
+  const f = filter;
+  if (f === "include" && !it.include) return false;
+  if (f === "flagged" && !it.flags.length) return false;
+  if (f === "held" && !it.status.startsWith("held")) return false;
+  if (f === "cant" && it.status !== "can't sort") return false;
+  if (f === "dup" && !["duplicate", "other format"].includes(it.status)) return false;
+  const q = $("#search").value.trim().toLowerCase();
+  if (q && !`${it.author} ${it.series} ${it.title} ${it.source}`.toLowerCase().includes(q)) return false;
+  return true;
+}
+function render() {
+  const list = items.filter(matches);
+  const rows = list.slice(0, shownLimit).map(it => {
+    const st = STATUS[it.status] ? STATUS[it.status][1] : (it.status || "");
+    return `<tr class="${rowClass(it)}" data-id="${it.id}">
+      <td><input type="checkbox" data-inc="${it.id}" ${it.include ? "checked" : ""} ${busy ? "disabled" : ""}></td>
+      <td class="status">${esc(st)}</td><td class="au">${esc(it.authors.join("; ") || "Unknown Author")}</td><td>${esc(it.series)}</td>
+      <td class="num">${esc(it.index)}</td><td><b>${esc(it.title)}</b></td><td class="num">${it.files}</td>
+      <td class="flags">${esc(it.flags.join(" | "))}</td><td class="dest">${esc(it.dest)}</td></tr>`;
+  }).join("");
+  $("#rows").innerHTML = rows;
+  $("#empty").hidden = items.length > 0;
+  if (items.length && !list.length) { $("#empty").hidden = false; $("#empty").textContent = "Nothing matches this filter."; }
+  $("#more").hidden = list.length <= shownLimit;
+}
+function renderSummary(c) {
+  const pills = [["all", "All", c.total], ["include", "To copy", c.include], ["flagged", "With notes", c.flagged],
+                 ["held", "Held", c.held], ["cant", "Can't sort", c.cant], ["dup", "Duplicates", c.dup]];
+  $("#summary").innerHTML = pills.map(([k, l, n]) => `<span class="pill ${filter === k ? "on" : ""}" data-f="${k}">${l} <b>${n}</b></span>`).join("")
+    + (c.done ? `<span class="pill">Done <b>${c.done}</b></span>` : "");
+}
+$("#summary").onclick = e => { const p = e.target.closest("[data-f]"); if (p) { filter = p.dataset.f; shownLimit = 400; render(); loadStatus(); } };
+$("#search").oninput = () => { shownLimit = 400; render(); };
+$("#btnMore").onclick = () => { shownLimit += 400; render(); };
+$("#rows").onclick = async e => {
+  const cb = e.target.closest("[data-inc]");
+  if (cb) { e.stopPropagation(); await setInclude([+cb.dataset.inc], cb.checked); return; }
+  const tr = e.target.closest("tr[data-id]");
+  if (tr && !busy) openEdit(items.find(x => x.id === +tr.dataset.id));
+};
+async function setInclude(ids, on) {
+  try { await api("/api/items/include", {ids, include: on}); await loadItems(true); }
+  catch (e) { toast(e.message); }
+}
+$("#btnInc").onclick = () => setInclude(items.filter(matches).map(x => x.id), true);
+$("#btnExc").onclick = () => setInclude(items.filter(matches).map(x => x.id), false);
+
+function openEdit(it) {
+  editing = it;
+  $("#eAuthors").value = it.authors.join("; "); $("#eSeries").value = it.series; $("#eIndex").value = it.index;
+  $("#eTitle").value = it.title; $("#eNarrator").value = it.narrator; $("#eStandalone").checked = false;
+  $("#eNarrator").disabled = it.kind !== "audio";
+  $("#eFlags").textContent = it.flags.join(" | ");
+  $("#eSrc").textContent = "Source: " + it.source;
+  $("#dlg").showModal();
+}
+$("#eCancel").onclick = () => $("#dlg").close();
+$("#eSave").onclick = async () => {
+  try {
+    await api(`/api/items/${editing.id}`, {authors: $("#eAuthors").value, series: $("#eSeries").value, index: $("#eIndex").value,
+      title: $("#eTitle").value, narrator: $("#eNarrator").value, standalone: $("#eStandalone").checked});
+    $("#dlg").close(); await loadItems(true);
+  } catch (e) { toast(e.message); }
+};
+
+// ---------- jobs
+$("#btnScan").onclick = async () => {
+  if (!sources.length) { toast("Pick at least one folder to scan (+ Add)"); return; }
+  try { await api("/api/scan", {sources, dest, mode: mode(), opts: readOpts()}); logSeq = logSeq; loadStatus(); }
+  catch (e) { toast(e.message); }
+};
+$("#btnCopy").onclick = async () => {
+  const move = $("#transfer").value === "move";
+  const n = items.filter(x => x.include).length;
+  if (!confirm(`${move ? "Move" : "Copy"} ${n} book(s) into /clean${dest ? "/" + dest : ""}?` +
+               (move ? "\n\nMove removes the originals after each verified copy." : ""))) return;
+  try { await api("/api/execute", {transfer: $("#transfer").value}); loadStatus(); }
+  catch (e) { toast(e.message); }
+};
+$("#btnStop").onclick = () => api("/api/cancel", {}).catch(e => toast(e.message));
+document.querySelectorAll("[data-o], input[name=mode], #transfer").forEach(el =>
+  el.addEventListener("change", () => api("/api/settings", {opts: readOpts(), mode: mode()}).catch(() => {})));
+
+async function loadItems(force) {
+  const j = await api("/api/items");
+  version = j.version; items = j.items; render();
+}
+let timer = null;
+async function loadStatus() {
+  clearTimeout(timer);
+  let s;
+  try { s = await api(`/api/status?since=${logSeq}`); } catch (e) { timer = setTimeout(loadStatus, 3000); return; }
+  busy = s.busy;
+  const L = $("#log");
+  const atEnd = L.scrollTop + L.clientHeight >= L.scrollHeight - 5;
+  for (const l of s.log) { L.textContent += `${l.t}  ${l.msg}\n`; logSeq = l.n; }
+  if (L.textContent.length > 200000) L.textContent = L.textContent.slice(-150000);
+  if (atEnd) L.scrollTop = L.scrollHeight;
+  const [a, b] = s.progress;
+  $("#bar").style.width = b ? `${Math.min(100, 100 * a / b)}%` : (busy ? "15%" : "0");
+  $("#pct").textContent = b ? `${a} / ${b}` : "";
+  $("#phase").textContent = busy ? (s.phase === "scan" ? "Scanning..." : "Copying...") : (s.error ? "Stopped: " + s.error : "Ready");
+  $("#btnScan").disabled = busy; $("#btnStop").disabled = !busy;
+  $("#btnCopy").disabled = busy || !s.counts.include;
+  $("#btnCopy").textContent = $("#transfer").value === "move" ? "Move books" : "Copy books";
+  renderSummary(s.counts);
+  if (s.version !== version && !busy) await loadItems();
+  timer = setTimeout(loadStatus, busy ? 800 : 4000);
+}
+$("#transfer").onchange = () => { $("#btnCopy").textContent = $("#transfer").value === "move" ? "Move books" : "Copy books"; };
+
+(async function init() {
+  cfg = await api("/api/config");
+  $("#ver").textContent = "v" + cfg.version;
+  $("#mounts").innerHTML = `library: ${esc(cfg.source_root)}<br>clean: ${esc(cfg.dest_root)}`;
+  const reg = document.querySelector("select[data-o=audible_region]");
+  reg.innerHTML = cfg.regions.map(r => `<option>${r}</option>`).join("");
+  writeOpts(cfg.opts);
+  document.querySelector(`input[name=mode][value=${cfg.mode}]`).checked = true;
+  sources = cfg.sources || []; dest = cfg.dest || "";
+  let w = "";
+  if (!cfg.source_ok) w += `<div class="warn">The messy library isn't mounted at <b>${esc(cfg.source_root)}</b>.</div>`;
+  if (!cfg.dest_ok) w += `<div class="warn">The clean library at <b>${esc(cfg.dest_root)}</b> is missing or not writable.</div>`;
+  $("#warn").innerHTML = w;
+  showSources(); showDest();
+  browse("source", ""); browse("dest", "");
+  loadStatus();
+})();
+</script>
+</body>
+</html>

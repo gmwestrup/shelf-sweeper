@@ -1,0 +1,18 @@
+# Shelf Sweeper (web) - open http://<nas-ip>:8066
+services:
+  shelf-sweeper:
+    image: ghcr.io/gmwestrup/shelf-sweeper:latest
+    container_name: shelf-sweeper
+    restart: unless-stopped
+    ports:
+      - "8066:8066"
+    environment:
+      - PUID=1000          # owner of the copied books (your NAS user id: run `id` over SSH)
+      - PGID=100
+      - UMASK=002
+      - TZ=Etc/UTC                 # your time zone, e.g. America/Chicago
+      # - APP_PASSWORD=change-me     # optional login (any user name)
+    volumes:
+      - /path/to/messy-audiobooks:/library        # the messy folders (add :ro if you only copy)
+      - /path/to/clean-library:/clean              # Author / Series / Title goes here
+      - ./config:/config                                 # remembers your options

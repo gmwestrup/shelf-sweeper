@@ -1,0 +1,10 @@
+.git
+.github
+__pycache__
+*.pyc
+dist
+build
+*.spec
+tests_shelf_sweeper.py
+build_exe.bat
+docs

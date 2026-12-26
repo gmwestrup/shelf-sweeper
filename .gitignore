@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+config/
+.venv/
+venv/
+_shelf_sweeper_report_*.csv
+shelf_sweeper_preview.csv
+shelf_sweeper_settings.json
+.DS_Store
+Thumbs.db
