@@ -1,4 +1,4 @@
-"""Self-check for Shelf Sweeper.  Run:  py tests_shelf_sweeper.py
+"""Real-world regression checks for Shelf Sweeper (run by tests/test_smoke.py, or on its own:  py tests/test_regressions.py)
 Builds small pretend libraries in a temporary folder (nothing of yours is touched)
 and checks that names are understood, duplicates are found and Move cleans up."""
 import importlib.machinery
@@ -10,7 +10,7 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-_ld = importlib.machinery.SourceFileLoader("ss", os.path.join(HERE, "shelf_sweeper.pyw"))
+_ld = importlib.machinery.SourceFileLoader("ss", os.path.join(os.path.dirname(HERE), "windows", "shelf_sweeper.pyw"))
 ss = importlib.util.module_from_spec(importlib.util.spec_from_loader("ss", _ld))
 _ld.exec_module(ss)
 
@@ -743,7 +743,7 @@ def main():
                 t()
             except Exception as ex:      # a crash is a failure too
                 import traceback
-                FAILS.append("CRASH: " + "".join(traceback.format_exception(ex)))
+                FAILS.append("CRASH: " + "".join(traceback.format_exception(type(ex), ex, ex.__traceback__)))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print(f"Shelf Sweeper {ss.APP_VERSION}: {COUNT[0] - len(FAILS)} of {COUNT[0]} checks passed")

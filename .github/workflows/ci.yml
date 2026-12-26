@@ -1,0 +1,66 @@
+name: CI
+
+# Every push to main and every pull request: compile, smoke-test on Python 3.9 and 3.12,
+# validate the workflow and compose files, and check that every version spot agrees
+# and CHANGELOG.md has a section for the current version.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false      # one failing Python version must not cancel the other
+      matrix:
+        python-version: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: pip install -r docker/requirements.txt pyyaml
+
+      - name: Byte-compile both editions and the tools
+        run: |
+          python -m py_compile windows/shelf_sweeper.pyw docker/shelf_sweeper.pyw docker/shelf_sweeper_web.py
+          python -m py_compile tools/bump_version.py tools/changelog_section.py tests/test_smoke.py tests/test_regressions.py
+
+      - name: Run the smoke test
+        run: python tests/test_smoke.py
+
+      - name: Validate workflow and compose files
+        run: |
+          python - <<'PY'
+          import glob, yaml
+          for f in sorted(glob.glob(".github/workflows/*.yml")):
+              d = yaml.safe_load(open(f))
+              assert "jobs" in d, f
+              print(f, "OK")
+          d = yaml.safe_load(open("docker/docker-compose.yml"))
+          assert "shelf-sweeper" in d["services"], "docker/docker-compose.yml"
+          print("docker/docker-compose.yml OK")
+          PY
+
+      - name: Check every version spot agrees and the changelog has the version
+        run: |
+          python - <<'PY'
+          import re
+          read = lambda p: open(p, encoding="utf-8").read()
+          ver = lambda p: re.search(r'^APP_VERSION = "([^"]+)"', read(p), re.M).group(1)
+          w, d = ver("windows/shelf_sweeper.pyw"), ver("docker/shelf_sweeper.pyw")
+          b = re.search(r'badge/version-([^-]+)-', read("README.md")).group(1)
+          assert w == d == b, f"windows={w} docker={d} README badge={b} - run: python tools/bump_version.py X.Y.Z"
+          assert re.fullmatch(r"\d+\.\d+\.\d+", w), f"version {w} is not X.Y.Z"
+          print("version", w, "matches everywhere")
+          open("ver.txt", "w").write(w)
+          PY
+          python tools/changelog_section.py "$(cat ver.txt)" > /dev/null
+          echo "CHANGELOG.md has a section for $(cat ver.txt)"

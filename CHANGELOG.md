@@ -1,20 +1,52 @@
 # Changelog
 
-Full notes for every release. The desktop user guide is in [docs/USER_GUIDE.txt](docs/USER_GUIDE.txt).
+All notable changes to Shelf Sweeper are documented here.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses
+[Semantic Versioning](https://semver.org/) from 3.9.1 on. Versions before 3.5 were released without recorded dates.
 
-## 3.9.1 — Fix
+## [Unreleased]
 
+### Added
+- The repository is now laid out in two editions that share one engine: `windows/` (desktop app, exe build) and `docker/` (web version, Dockerfile, compose). `tests/test_smoke.py` checks that the shared files are identical.
+- Automatic releases: changing the version and pushing to `main` builds `shelf-sweeper-vX.Y.Z.zip`, `shelf-sweeper-windows-vX.Y.Z.zip`, `shelf-sweeper-docker-vX.Y.Z.zip` and `ShelfSweeper.exe`, creates the GitHub release from this changelog, and publishes the Docker image. No manual tagging.
+- CI on Python 3.9 and 3.12 for every push and pull request.
+- `tools/bump_version.py` (updates every version spot and this changelog) and `tools/changelog_section.py`.
+- `CONTRIBUTING.md`, `SECURITY.md`, `RELEASING.md`, issue templates (bug, feature, wrong author / series / title) and a pull request template.
+- Workflow diagram and example output images in `assets/`.
+- `docker/INSTALL.md`: short setup guide for the Docker edition.
+
+### Changed
+- `docker-compose.yml` mounts the messy folder read-only (`:ro`). Remove `:ro` only to use Move.
+- The user guide moved to `windows/USER_GUIDE.txt`; the regression checks moved to `tests/test_regressions.py`.
+
+### Removed
+- The `tests.yml` and `release-exe.yml` workflows (replaced by `ci.yml` and `release.yml`).
+
+### Fixed
+- The regression suite's crash report works on Python 3.9.
+
+## [3.9.1] - 2026-12-25
+
+### Fixed
 - Folders above the one you scan are no longer read for series names. A "(DT6 - read by ...)" folder could pick up a series from a parent folder outside the scan.
-- GitHub workflows updated to the current (Node 24) versions of their actions.
-- Each release now also gets a Windows zip and a Docker zip. docker-compose.yml can build the image itself (`build: .`).
 
-## 3.9 — Web version for Docker, new logo and icon
+### Changed
+- GitHub workflows use the current (Node 24) versions of their actions.
+- Each release also gets a Windows zip and a Docker zip, and `docker-compose.yml` can build the image itself (`build: .`).
+- Real-looking NAS paths and drive letters in the docs replaced with placeholders.
 
-- Web version (shelf_sweeper_web.py) for a NAS: run the Docker image ghcr.io/gmwestrup/shelf-sweeper and open http://<nas>:8066. Same engine as the desktop app: pick folders, Scan, fix rows in the preview, Copy or Move, download the CSV. See the GitHub README for docker-compose / Portainer setup.
+## [3.9] - 2026-12-25
+
+### Added
+- Web version (shelf_sweeper_web.py) for a NAS: run the Docker image ghcr.io/gmwestrup/shelf-sweeper and open http://<nas>:8066. Same engine as the desktop app: pick folders, Scan, fix rows in the preview, Copy or Move, download the CSV. See `docker/INSTALL.md` for docker-compose / Portainer setup.
 - New logo and app icon: shown in the window and taskbar, and built into ShelfSweeper.exe by build_exe.bat.
+
+### Fixed
 - Track names: "L Ron Hubbard - 0802 Spy Killer 1of2.mp3" now becomes "Spy Killer - 01.mp3" (the author's name without dots is recognised).
 
-## 3.8 — From your first real run of 3.7 on "Audiobook Collection 18"
+## [3.8] - 2026-12-08
+
+_From a real run of 3.7 on "Audiobook Collection 18"_
 
 - Series and title no longer swap when the album tag is just the series name: Rogue Angel #1 Destiny (was series "Destiny", title "Rogue Angel"), Space Team Universe #2 The Wrath of Vajazzle, Galactic Football League - The Rider, Goblin War (was titled "The Goblin Trilogy").
 - Necroscope #1 keeps its title "Necroscope" (an album tag "Necroscope Series" no longer replaces it).
@@ -23,7 +55,9 @@ Full notes for every release. The desktop user guide is in [docs/USER_GUIDE.txt]
 - All-lowercase series names are capitalised ("harvath" -> Harvath).
 - "Choice Of The Cat Book (1 of 2)" -> Choice Of The Cat.
 
-## 3.7 — Fixes from "Audiobook Collection 18"
+## [3.7] - 2026-12-08
+
+_Fixes from "Audiobook Collection 18"_
 
 - James Axler's Deathlands: folders like "Deathlands 000-020 @ 320kbps" hold one whole book per file (000 Encounter.mp3, 001 Pilgrimage To Hell.mp3...). Each file is now its own book: James Axler / Deathlands / #0 Encounter. Bitrates ("@ 320kbps") and number ranges ("129-150") are no longer part of series names, and "(Scorpion God #1)" sub-series give way to the folder's series.
 - L. Ron Hubbard: "L. Ron Hubbard Radio Stories" is the author's folder (not author "L. Ron" with series "Hubbard Stories"). The 4-digit codes ("0803 Branded Outlaw") are dropped from titles, and album tags like "2011 - 09 - Shadows from Boot Hill" no longer turn the title into "09".
@@ -38,7 +72,9 @@ Full notes for every release. The desktop user guide is in [docs/USER_GUIDE.txt]
 - Dotted folder names read correctly ("Tana.French.-.Dublin.Murder.Squad.5.-.The.Secret.Place").
 - "Barry J hutchison" -> Barry J. Hutchison; "E. E. Knight" is recognised as a name; "Carré" and "Carre" are the same author.
 
-## 3.6 — Second look at "Audiobook Collection 5"
+## [3.6] - 2026-12-06
+
+_Second look at "Audiobook Collection 5"_
 
 - New "CAN'T SORT" category. A book that can't be named Author / Series / Title in any close form is marked CAN'T SORT, shown in lavender and left unticked. Examples: the "author" is really a folder ("Fan Made", "Movie Novelizations", "Read-Along Books"), or the "title" is really a track or side ("Side A", "Chapters", "Sample", "Disney-French, ANH-A"). The note says why. Tick one to copy it anyway, or double-click to fix it first. Books that are close but need a check (no author found, or an author that isn't a person's name, like "DragonLance") are still HELD FOR REVIEW as before. The summary line counts both. Both are part of the "Hold back books with uncertain author/title" option.
 - Folder names are no longer used as authors: "Fan Made", "Movie Novelizations", "Aftermath Trilogy", "Abridged", "Unabridged (Random House)"... A series-like name ("... Trilogy", "... Series") becomes the series instead.
@@ -51,7 +87,9 @@ Full notes for every release. The desktop user guide is in [docs/USER_GUIDE.txt]
 - "Alphabet Squadron - Book 3 - Victory's Price": the first part is the series, not the author.
 - Untitled trailing words dropped: "Stork Naked full" -> Stork Naked.
 
-## 3.5 — Audible lookup + fixes from "Audiobook Collection 5"
+## [3.5] - 2026-11-22
+
+_Audible lookup + fixes from "Audiobook Collection 5"_
 
 - Audible lookup (Options, off by default, needs internet): after the scan each audiobook is searched on Audible's public catalog by title + author (pick your Audible region in the box next to it; US by default). Only a confident match is used - same author and near-identical title. It fills in what is missing: series and book number, narrator, year, publisher, ASIN, description and genre, written into metadata.json / metadata.opf. It never renames a book on a weak match and never replaces a name already found; matched books show "Audible match <ASIN>". Expect roughly a second per book.
 - Names are just Author / Series / Title: anything in ( ) or [ ] is dropped once useful information (year, book number, narrator) has been taken out of it; "read by ...", "narrated by ...", "Narrated", "Unabridged", "Audiobook Full" no longer end up in names.
@@ -62,7 +100,9 @@ Full notes for every release. The desktop user guide is in [docs/USER_GUIDE.txt]
 - Part sub-folders ("1_ Part I - Arrival", "2_ Part II - ...") join into one book (Clive Cussler).
 - Franchise top folders ("Star Wars AudioBooks") are not taken as an author or series.
 
-## 3.4 — Fixes from the second run on "Audiobook Collection 2"
+## [3.4]
+
+_Fixes from the second run on "Audiobook Collection 2"_
 
 - One book per folder, not one per track: "Tiamat's Wrath - 00 Prologue Holden" ... "51 Epilogue", "Auberon - 01 Opening Credits / 02 Main Part / 03 End Credits", "01 All the Myriad Ways" ... "07 Unfinished Story No. 1" (a story collection), "4,6 Step 3 - ..." (day 4, track 6).
 - Course and disc folders are joined: "Day 1 ... Day 7", "Komplett\1 ... 6", "D01 ... D12", "StoneColdUnabridgedPart1/2", "Ultimate.Relationship.Program.CD1", "(Disc 2)".
@@ -78,7 +118,9 @@ Full notes for every release. The desktop user guide is in [docs/USER_GUIDE.txt]
 - Tags are read even from MP3s whose audio header is damaged.
 - Initials always get a period and a space: "J.K. Rowling", "JK Rowling" -> "J. K. Rowling", "James S.A. Corey" -> "James S. A. Corey", "Robert A Heinlein" -> "Robert A. Heinlein", "J.R.R. Tolkien" -> "J. R. R. Tolkien" (author folders, metadata.json/.opf, narrators, ebooks). Books already in your library under "J.K. Rowling" are still recognised as the same author.
 
-## 3.3 — Fixes from the first run on "Audiobook Collection 1"
+## [3.3]
+
+_Fixes from the first run on "Audiobook Collection 1"_
 
 - Disc folders are joined into one book: "One Door Away From Heaven (1of17)" ... "(17of17)", "The Last Juror 01" ... "10", and numbered part folders like "3_ Quenta Silmarillion". (Dean Koontz's One Door Away From Heaven was 17+ separate "books"; now one book, 324 tracks.)
 - Small numbered M4B files are parts of one book ("01 phantom1.m4b" ... "12 phantom12.m4b").
@@ -91,7 +133,9 @@ Full notes for every release. The desktop user guide is in [docs/USER_GUIDE.txt]
 - "Narnia AudioBooks\01 The Magician's Nephew": series Narnia even when the author is unknown.
 - A series that is just the author's name ("Robert Ludlum [Novels]") is dropped.
 
-## 3.2 — Reads the audio tags, and much messier names (tested against a large real library)
+## [3.2]
+
+_Reads the audio tags, and much messier names (tested against a large real library)_
 
 Embedded tags (option "Audiobooks: read embedded tags", on by default; needs mutagen)
 - One file per book is opened. Its album, artist, composer, series/part, narrator, year, publisher, ASIN and description are used to confirm or complete what the names say: folder "XQ5F~1\01.mp3"  +  album "The Freedom Trap - Slade Series, Book 2" -> Desmond Bagley\Slade\The Freedom Trap   (#2, narrator, year, ASIN in metadata.json)
@@ -114,7 +158,9 @@ What still needs your eye: graphic-audio collections (Batman, Deadpool... are ch
 not authors - the tags usually fix them), box sets, and books whose only clue is a
 character name. They are flagged and held back as before.
 
-## 3.1 — Book folders are the title only
+## [3.1]
+
+_Book folders are the title only_
 
 Terry Goodkind\Sword of Truth\Wizards First Rule\    (was "Vol 1 - 1994 - Wizards First Rule")
 - No number, "Vol", "Book" or year in any folder or title. The number goes in the series number field (metadata.json / metadata.opf for audiobooks; metadata.opf and inside the EPUB for ebooks) and shows in the "#" column of the preview.
@@ -124,7 +170,9 @@ Terry Goodkind\Sword of Truth\Wizards First Rule\    (was "Vol 1 - 1994 - Wizard
 - Ebooks with the "Loose files" layout still get "01 - Title.epub", as loose MOBI/PDF files have nowhere else to carry the number.
 - Audiobookshelf: Settings > Libraries > edit library > Scanner - keep "metadata.json / OPF" above "Folder structure" (the default) so the series number is picked up.
 
-## 3.0 — Duplicates, Calibre folders, nothing uncertain gets filed
+## [3.0]
+
+_Duplicates, Calibre folders, nothing uncertain gets filed_
 
 Duplicates
 - The same book is recognised despite spelling: "The Martian" = "Martian, The (Unabridged)", "Don't Look Back" = "Dont Look Back", "&" = "and", "A Novel" ignored.
@@ -145,7 +193,7 @@ Also
 - Details are worked out from your files and folders only. Nothing is looked up online.
 RE-RUN TIP: point a 3.0 run at a NEW, empty destination rather than on top of an older one.
 
-## 1.6
+## [1.6]
 
 - Fixed "Scan failed: max() iterable argument is empty" at the end of big scans. The final tidy-up steps can no longer lose a finished scan - a step that hits something odd is skipped and noted in the log.
 - Track names with the number in the middle are understood: "World of Warcraft Traveler, Book 03 - Shining Blade - 02 - Chapter One.mp3" (was split into 42 books; now one book with chapter names kept).
@@ -172,3 +220,6 @@ MESSY DOWNLOAD FOLDERS (new in 1.4)
 - Track names cleaned: "Stephen Leather - Still Standing - 31 of 39 - Chapter 31.mp3" becomes "31 - Chapter 31.mp3"; real chapter titles are kept.
 - Ebooks: MOBI/AZW3 files' built-in title and author are read. EPUB/Kindle/PDF copies of one book share series details (since 3.0 all formats are kept unless you tick "keep only the best format": EPUB > AZW3 > MOBI > PDF).
 - Folders of Canva templates, fonts, PLR, courses, prompts, stock photos, comics and magazines are skipped (option). Comics (.cbz/.cbr) are left out unless ticked.
+
+[Unreleased]: https://github.com/gmwestrup/shelf-sweeper/compare/v3.9.1...HEAD
+[3.9.1]: https://github.com/gmwestrup/shelf-sweeper/releases/tag/v3.9.1

@@ -17,8 +17,8 @@ ENV PYTHONUNBUFFERED=1 \
     UMASK=002
 
 WORKDIR /app
-COPY requirements-web.txt .
-RUN pip install -r requirements-web.txt
+COPY requirements.txt .
+RUN pip install -r requirements.txt
 
 COPY shelf_sweeper.pyw shelf_sweeper_web.py docker-entrypoint.sh ./
 COPY web/ web/

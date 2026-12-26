@@ -1,13 +1,39 @@
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Windows exe build (windows/build_exe.bat, release workflow)
 build/
 dist/
 *.spec
-config/
-.venv/
-venv/
+
+# Files Shelf Sweeper writes while running (never source-controlled)
 _shelf_sweeper_report_*.csv
 shelf_sweeper_preview.csv
+*.csv
+.shelf_sweeper_settings.json
 shelf_sweeper_settings.json
+config/
+docker/config/
+*.part
+* - Duplicates/
+
+# Local copies people make of the compose file
+docker/docker-compose.override.yml
+docker/docker-compose.local.yml
+
+# Anything a test run against a real library might leave here
+/scratch/
+/test-library/
+/test-output/
+
+# OS and editors
 .DS_Store
 Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp

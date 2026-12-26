@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380" role="img" aria-labelledby="t d">
+  <title id="t">How Shelf Sweeper works</title>
+  <desc id="d">Messy folders are scanned, shown in a preview you can fix, then copied into an Author / Series / Title library with metadata files and a report, ready for Audiobookshelf or Calibre.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#E0A23A"/>
+    </marker>
+    <style>
+      .bg{fill:#F6F3EC}
+      .card{fill:#FFFFFF;stroke:#E4DDCF;stroke-width:1.5}
+      .step{fill:#1D5662}
+      .h{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif;font-size:21px;font-weight:700;fill:#1D2B33}
+      .n{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif;font-size:15px;font-weight:700;fill:#FFFFFF}
+      .t{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif;font-size:14.5px;fill:#4B5A62}
+      .m{font-family:"Cascadia Mono",Consolas,"DejaVu Sans Mono",Menlo,monospace;font-size:13px;fill:#1D5662}
+      .safe{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif;font-size:14px;fill:#1D5662;font-weight:600}
+      .line{stroke:#E0A23A;stroke-width:3;fill:none}
+    </style>
+  </defs>
+  <rect class="bg" width="1200" height="380" rx="18"/>
+
+  <!-- 1 messy folders -->
+  <rect class="card" x="28" y="40" width="250" height="250" rx="14"/>
+  <circle class="step" cx="58" cy="72" r="15"/><text class="n" x="58" y="77" text-anchor="middle">1</text>
+  <text class="h" x="84" y="79">Messy folders</text>
+  <text class="m" x="48" y="118">harvath 1 - the lions…mp3</text>
+  <text class="m" x="48" y="142">Rowling, J.K. - HP 1 -…</text>
+  <text class="m" x="48" y="166">Xanth #1. A Spell for…</text>
+  <text class="m" x="48" y="190">…Wizard's First Rule/CD1</text>
+  <text class="m" x="48" y="214">Side A.mp3  Side B.mp3</text>
+  <text class="t" x="48" y="252">Folders, file names, audio tags,</text>
+  <text class="t" x="48" y="272">EPUB / MOBI metadata</text>
+
+  <path class="line" d="M282 165 H318" marker-end="url(#arr)"/>
+
+  <!-- 2 scan -->
+  <rect class="card" x="322" y="40" width="250" height="250" rx="14"/>
+  <circle class="step" cx="352" cy="72" r="15"/><text class="n" x="352" y="77" text-anchor="middle">2</text>
+  <text class="h" x="378" y="79">Scan</text>
+  <text class="t" x="342" y="118">Works out author, series,</text>
+  <text class="t" x="342" y="138">book number and title</text>
+  <text class="t" x="342" y="170">Joins CD and part folders</text>
+  <text class="t" x="342" y="194">Finds duplicates, keeps the best</text>
+  <text class="t" x="342" y="218">Checks for missing tracks</text>
+  <text class="t" x="342" y="252">Optional: Audible lookup</text>
+  <text class="safe" x="342" y="276">Writes nothing</text>
+
+  <path class="line" d="M576 165 H612" marker-end="url(#arr)"/>
+
+  <!-- 3 preview -->
+  <rect class="card" x="616" y="40" width="250" height="250" rx="14"/>
+  <circle class="step" cx="646" cy="72" r="15"/><text class="n" x="646" y="77" text-anchor="middle">3</text>
+  <text class="h" x="672" y="79">Preview</text>
+  <rect x="636" y="100" width="210" height="24" rx="5" fill="#EAF3F1"/><text class="t" x="646" y="117">✔  Ready to copy</text>
+  <rect x="636" y="130" width="210" height="24" rx="5" fill="#FBF0D6"/><text class="t" x="646" y="147">Held: check it</text>
+  <rect x="636" y="160" width="210" height="24" rx="5" fill="#ECE8F6"/><text class="t" x="646" y="177">Can't sort: left out</text>
+  <rect x="636" y="190" width="210" height="24" rx="5" fill="#EFEFEF"/><text class="t" x="646" y="207">Duplicate: skipped</text>
+  <text class="t" x="636" y="252">Click a row to fix it,</text>
+  <text class="t" x="636" y="272">tick or untick books</text>
+
+  <path class="line" d="M870 165 H906" marker-end="url(#arr)"/>
+
+  <!-- 4 clean library -->
+  <rect class="card" x="910" y="40" width="262" height="250" rx="14"/>
+  <circle class="step" cx="940" cy="72" r="15"/><text class="n" x="940" y="77" text-anchor="middle">4</text>
+  <text class="h" x="966" y="79">Copy</text>
+  <text class="m" x="930" y="118">Author/</text>
+  <text class="m" x="946" y="140">Series/</text>
+  <text class="m" x="962" y="162">Title/</text>
+  <text class="m" x="978" y="184">01 - … .mp3</text>
+  <text class="m" x="978" y="206">metadata.json</text>
+  <text class="m" x="978" y="228">metadata.opf</text>
+  <text class="t" x="930" y="258">+ a CSV report of every book</text>
+  <text class="safe" x="930" y="280">Originals untouched (Copy)</text>
+
+  <text class="t" x="600" y="340" text-anchor="middle">Ready for Audiobookshelf (audiobooks) and Calibre (ebooks). Move is optional and deletes each original only after its copy is checked.</text>
+</svg>

@@ -1,5 +1,5 @@
-SHELF SWEEPER 3.9.1
-===================
+SHELF SWEEPER - USER GUIDE
+==========================
 Tidies ebooks (for Calibre) and audiobooks (for Audiobookshelf) into a clean
 folder structure. By default originals are only READ (Copy). Choose Move to
 have each original removed after its new copy is complete and checked.
@@ -8,7 +8,7 @@ RUN IT
   Quick:  install Python from python.org, then double-click shelf_sweeper.pyw
           (optional but recommended:  py -m pip install mutagen)
   As EXE: double-click build_exe.bat  ->  dist\ShelfSweeper.exe
-  On a NAS: the Docker / web version - see README.md
+  On a NAS: the Docker / web version - see the docker folder on GitHub
 
 USE IT
   1. Choose Ebooks or Audiobooks.
@@ -58,7 +58,7 @@ NEW IN 3.9 - WEB VERSION FOR DOCKER, NEW LOGO AND ICON
   - Web version (shelf_sweeper_web.py) for a NAS: run the Docker image
     ghcr.io/gmwestrup/shelf-sweeper and open http://<nas>:8066. Same engine as the
     desktop app: pick folders, Scan, fix rows in the preview, Copy or Move, download
-    the CSV. See README.md for docker-compose / Portainer setup.
+    the CSV. See docker/INSTALL.md for docker-compose / Portainer setup.
   - New logo and app icon: shown in the window and taskbar, and built into
     ShelfSweeper.exe by build_exe.bat.
   - Track names: "L Ron Hubbard - 0802 Spy Killer 1of2.mp3" now becomes
@@ -295,8 +295,8 @@ NEW IN 3.0 - DUPLICATES, CALIBRE FOLDERS, NOTHING UNCERTAIN GETS FILED
   - "Sorted\Terry Goodkind\Sword of Truth\..." - a plain container folder is no longer taken
     for the author. Index folders (A, B, A-C, #) are ignored. "Title, The" is put right.
   - Windows' forbidden names (CON, NUL, AUX...) are made safe. Options are remembered.
-  - tests_shelf_sweeper.py: double-click (or "py tests_shelf_sweeper.py") to self-check the
-    program on pretend folders (211 checks in 3.9.1, incl. tagged MP3s). Nothing of yours is touched.
+  - Self-test on pretend folders (now tests/ in the GitHub repository: "py tests/test_smoke.py").
+    Nothing of yours is touched.
   - Details are worked out from your files and folders only. Nothing is looked up online.
   RE-RUN TIP: point a 3.0 run at a NEW, empty destination rather than on top of an older one.
 

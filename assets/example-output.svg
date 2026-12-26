@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 474" width="900" height="474" role="img" aria-labelledby="t d">
+<title id="t">Example: the Shelf Sweeper preview</title>
+<desc id="d">A preview table listing each book with its author, series, number and title, and notes for books that were joined, kept, held back, left out or skipped as duplicates.</desc>
+<style>.x{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif;font-size:13.5px;fill:#23313A} .hd{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif;font-size:12.5px;font-weight:700;fill:#5B6870;letter-spacing:.04em} .tt{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif;font-size:19px;font-weight:700;fill:#1D2B33} .sub{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif;font-size:13px;fill:#6B7A82} .ok{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif;font-size:14px;font-weight:700;fill:#1D7A5A} .pill{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif;font-size:12.5px;font-weight:600}</style>
+<rect width="900" height="474" rx="14" fill="#F6F3EC"/>
+<rect x="14" y="14" width="872" height="446" rx="12" fill="#FFFFFF" stroke="#E4DDCF"/>
+<text class="tt" x="34" y="50">Preview</text>
+<text class="sub" x="122" y="50">10 books found · 7 to copy · 1 held · 1 can't sort · 1 duplicate</text>
+<rect x="34" y="66" width="60" height="26" rx="13" fill="#1D5662"/>
+<text class="pill" x="64" y="84" text-anchor="middle" fill="#FFFFFF">All 10</text>
+<rect x="101.6" y="66" width="82" height="26" rx="13" fill="#EAF3F1"/>
+<text class="pill" x="143" y="84" text-anchor="middle" fill="#1D5662">To copy 7</text>
+<rect x="192.0" y="66" width="60" height="26" rx="13" fill="#FBF0D6"/>
+<text class="pill" x="222" y="84" text-anchor="middle" fill="#8A6212">Held 1</text>
+<rect x="259.6" y="66" width="105" height="26" rx="13" fill="#ECE8F6"/>
+<text class="pill" x="312" y="84" text-anchor="middle" fill="#5B4A8A">Can't sort 1</text>
+<rect x="372.8" y="66" width="105" height="26" rx="13" fill="#EFEFEF"/>
+<text class="pill" x="425" y="84" text-anchor="middle" fill="#4B5A62">Duplicates 1</text>
+<rect x="24" y="100" width="852" height="28" fill="#F1EDE2"/>
+<text class="hd" x="30" y="119">COPY</text>
+<text class="hd" x="82" y="119">AUTHOR</text>
+<text class="hd" x="232" y="119">SERIES</text>
+<text class="hd" x="372" y="119">#</text>
+<text class="hd" x="404" y="119">TITLE</text>
+<text class="hd" x="640" y="119">NOTES</text>
+<rect x="24" y="128" width="852" height="30" fill="#FFFFFF"/>
+<line x1="24" x2="876" y1="158" y2="158" stroke="#EEE8DC"/>
+<text class="ok" x="36" y="148">✔</text>
+<text class="x" x="82" y="148">Brad Thor</text>
+<text class="x" x="232" y="148">Harvath</text>
+<text class="x" x="372" y="148">1</text>
+<text class="x" x="404" y="148">The Lions of Lucerne</text>
+<text class="x" x="640" y="148"></text>
+<rect x="24" y="158" width="852" height="30" fill="#FFFFFF"/>
+<line x1="24" x2="876" y1="188" y2="188" stroke="#EEE8DC"/>
+<text class="ok" x="36" y="178">✔</text>
+<text class="x" x="82" y="178">Brad Thor</text>
+<text class="x" x="232" y="178">Harvath</text>
+<text class="x" x="372" y="178">2</text>
+<text class="x" x="404" y="178">Path of the Assassin</text>
+<text class="x" x="640" y="178"></text>
+<rect x="24" y="188" width="852" height="30" fill="#FFFFFF"/>
+<line x1="24" x2="876" y1="218" y2="218" stroke="#EEE8DC"/>
+<text class="ok" x="36" y="208">✔</text>
+<text class="x" x="82" y="208">Terry Goodkind</text>
+<text class="x" x="232" y="208">Sword of Truth</text>
+<text class="x" x="372" y="208">1</text>
+<text class="x" x="404" y="208">Wizard's First Rule</text>
+<text class="x" x="640" y="208">4 files from CD1, CD2</text>
+<rect x="24" y="218" width="852" height="30" fill="#FFFFFF"/>
+<line x1="24" x2="876" y1="248" y2="248" stroke="#EEE8DC"/>
+<text class="ok" x="36" y="238">✔</text>
+<text class="x" x="82" y="238">J. K. Rowling</text>
+<text class="x" x="232" y="238">Harry Potter</text>
+<text class="x" x="372" y="238">1</text>
+<text class="x" x="404" y="238">The Philosopher's Stone</text>
+<text class="x" x="640" y="238"></text>
+<rect x="24" y="248" width="852" height="30" fill="#FFFFFF"/>
+<line x1="24" x2="876" y1="278" y2="278" stroke="#EEE8DC"/>
+<text class="ok" x="36" y="268">✔</text>
+<text class="x" x="82" y="268">Piers Anthony</text>
+<text class="x" x="232" y="268">Xanth</text>
+<text class="x" x="372" y="268">1</text>
+<text class="x" x="404" y="268">A Spell for Chameleon</text>
+<text class="x" x="640" y="268"></text>
+<rect x="24" y="278" width="852" height="30" fill="#FFFFFF"/>
+<line x1="24" x2="876" y1="308" y2="308" stroke="#EEE8DC"/>
+<text class="ok" x="36" y="298">✔</text>
+<text class="x" x="82" y="298">Jon Sprunk</text>
+<text class="x" x="232" y="298">Shadow Saga</text>
+<text class="x" x="372" y="298">1</text>
+<text class="x" x="404" y="298">Shadow's Son</text>
+<text class="x" x="640" y="298"></text>
+<rect x="24" y="308" width="852" height="30" fill="#EFEFEF"/>
+<line x1="24" x2="876" y1="338" y2="338" stroke="#EEE8DC"/>
+<text class="x" x="82" y="328">Jon Sprunk</text>
+<text class="x" x="232" y="328">Shadow Saga</text>
+<text class="x" x="372" y="328">1</text>
+<text class="x" x="404" y="328">Shadow's Son</text>
+<text class="x" x="640" y="328">Duplicate (kept the larger copy)</text>
+<rect x="24" y="338" width="852" height="30" fill="#FFFFFF"/>
+<line x1="24" x2="876" y1="368" y2="368" stroke="#EEE8DC"/>
+<text class="ok" x="36" y="358">✔</text>
+<text class="x" x="82" y="358">L. Ron Hubbard</text>
+<text class="x" x="232" y="358"></text>
+<text class="x" x="372" y="358"></text>
+<text class="x" x="404" y="358">Spy Killer</text>
+<text class="x" x="640" y="358"></text>
+<rect x="24" y="368" width="852" height="30" fill="#FBF0D6"/>
+<line x1="24" x2="876" y1="398" y2="398" stroke="#EEE8DC"/>
+<text class="x" x="82" y="388">Unknown Folder</text>
+<text class="x" x="232" y="388"></text>
+<text class="x" x="372" y="388"></text>
+<text class="x" x="404" y="388">01</text>
+<text class="x" x="640" y="388">Held: author is a guess</text>
+<rect x="24" y="398" width="852" height="30" fill="#ECE8F6"/>
+<line x1="24" x2="876" y1="428" y2="428" stroke="#EEE8DC"/>
+<text class="x" x="82" y="418">Fan Made</text>
+<text class="x" x="232" y="418"></text>
+<text class="x" x="372" y="418"></text>
+<text class="x" x="404" y="418">Side A</text>
+<text class="x" x="640" y="418">Can't sort: no real title</text>
+<text class="sub" x="34" y="448">Click any row to fix the author, series, number or title. Nothing is written until you press Copy.</text>
+</svg>

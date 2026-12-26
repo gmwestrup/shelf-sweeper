@@ -6,159 +6,161 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/gmwestrup/shelf-sweeper/actions/workflows/tests.yml"><img src="https://github.com/gmwestrup/shelf-sweeper/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
-  <a href="https://github.com/gmwestrup/shelf-sweeper/actions/workflows/docker-publish.yml"><img src="https://github.com/gmwestrup/shelf-sweeper/actions/workflows/docker-publish.yml/badge.svg" alt="Docker image"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-E0A23A"></a>
+  <img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-1D5662">
+  <a href="https://github.com/gmwestrup/shelf-sweeper/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/gmwestrup/shelf-sweeper/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Windows and Docker" src="https://img.shields.io/badge/editions-Windows%20%7C%20Docker-1D5662">
+  <a href="CHANGELOG.md"><img alt="Version 3.9.1" src="https://img.shields.io/badge/version-3.9.1-E0A23A"></a>
 </p>
 
 <p align="center">
-  Turns messy audiobook and ebook folders into a clean <b>Author / Series / Title</b> library<br>
+  Sorts messy audiobook and ebook folders into a clean <b>Author / Series / Title</b> library<br>
   for <a href="https://www.audiobookshelf.org/">Audiobookshelf</a> and <a href="https://calibre-ebook.com/">Calibre</a>.
 </p>
 
 ---
 
-Shelf Sweeper reads folder names, file names and embedded tags (and, if you want, Audible's catalogue) to
-work out who wrote each book, which series it belongs to and its number in that series. It shows you
-everything first. Nothing is written until you press **Copy**, and the originals are never changed
-unless you choose **Move**.
+Shelf Sweeper reads folder names, file names and the tags inside the files (and, only if you turn it on,
+Audible's catalogue) to work out who wrote each book, which series it belongs to, its number in that
+series and its title. It shows you everything in a preview first. **Nothing is written until you press
+Copy**, and Copy only reads your originals.
 
-It comes in two forms that share one engine:
+![How Shelf Sweeper works: messy folders, scan, preview, copy](assets/workflow.svg)
 
-| | Desktop (Windows) | Web (Docker) |
+## Two editions, one engine
+
+| | Windows edition | Docker edition |
 |---|---|---|
-| Runs on | your PC | a NAS or server, in your browser |
-| File | `shelf_sweeper.pyw` / `ShelfSweeper.exe` | `ghcr.io/gmwestrup/shelf-sweeper` |
-| Best for | folders on your PC, mapped drives, Google Drive | libraries that already live on the NAS |
+| Runs on | your PC, as a desktop app | a NAS or server; you use it from a browser |
+| Folder | [`windows/`](windows/) | [`docker/`](docker/) |
+| Download | `ShelfSweeper.exe` or `shelf-sweeper-windows-vX.Y.Z.zip` | image `ghcr.io/gmwestrup/shelf-sweeper` or `shelf-sweeper-docker-vX.Y.Z.zip` |
 
-![Before and after](docs/images/before-after.png)
-
-## How it looks
-
-Pick the folders, press **Scan**, and check the preview. Every book shows where it will go and why. Rows are
-coloured by what needs your attention: **Held** (yellow) books need a quick look, **Can't sort** (lavender)
-books are left out, and **Duplicates** (grey) are skipped in favour of the best copy.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/web-preview-dark.png">
-  <img src="docs/images/web-preview.png" alt="Preview of a scan in the web version">
-</picture>
-
-Click any row to fix it. Type the author, series, number or title, and the destination updates at once.
-
-<p align="center"><img src="docs/images/web-edit.png" alt="Edit book dialog" width="560"></p>
-
-The Windows desktop app has the same steps and the same preview table, with folder pickers for your PC's
-drives.
+Both use the same `shelf_sweeper.pyw` engine; the test suite checks the two copies are identical.
+Downloads are on the [Releases](https://github.com/gmwestrup/shelf-sweeper/releases) page.
 
 ## What you get
 
+![Example: the preview, with books ready to copy, one held for a check, one left out and one duplicate](assets/example-output.svg)
+
 ```
 Audiobooks   Author/Series/Title/            (standalone: Author/Title/)
-               01 - <chapter>.mp3 ...         tracks renumbered in play order
-               cover.jpg
-               metadata.json + metadata.opf   title, authors, series + number, narrator, year...
+               Title - 01.mp3 ...             tracks renumbered in play order
+               cover.jpg                      the cover image from the book's folder
+               metadata.json + metadata.opf   title, authors, series + number, narrator, year
 Ebooks       Author/Series/Title/
                Title - Author.epub (+ .mobi / .pdf of the same book)
                metadata.opf + cover.jpg       series and number for Calibre
+             _shelf_sweeper_report_<date>.csv  one row per book: where it went and why
 ```
 
 Book folders hold only the title. The series number goes into `metadata.json` / `metadata.opf`, where
 Audiobookshelf and Calibre read it ("Sword of Truth #1").
 
-## What it handles
+## Install
 
-- Series and numbers from all kinds of names: `Deathlands 000-020 @ 320kbps/000 Encounter.mp3`,
-  `Piers Anthony. Xanth #1. A Spell for Chameleon`, `Shadow Saga [01] Shadow's Son`,
-  `The Silent Corner - A Jane Hawk Novel`, `Carnage Four Horsemen, Book 1`, `harvath 3 - state of the union`
-- Disc and part folders joined into one book: `CD1`/`CD2`, `The Way Of Kings [01]` ... `[05]`,
-  `Red Rising (Part 1 of 2).m4b`
-- Junk removed from names: bitrates, `(Unabridged)`, `read by ...`, `[GA]`, `(GraphicAudio)`, the author's
-  name repeated in the title
-- Author names tidied: `Rowling, J.K.` → `J. K. Rowling`, `Barry J hutchison` → `Barry J. Hutchison`
-- Duplicates found: the best copy is kept, and a BBC radio drama is kept apart from the full reading
-- Missing tracks caught, and audio shorter than the runtime in the folder name
-- Books it can't name are not filed. **Held** books need a quick check, and **Can't sort** books (a folder
-  name as the author, a "Side A" as the title) are left unticked so nothing lands in the wrong place
+**Windows, no Python:** download `ShelfSweeper.exe` from the
+[latest release](https://github.com/gmwestrup/shelf-sweeper/releases/latest) and double-click it.
 
-## Desktop (Windows)
+**Windows, with Python 3.9+:**
 
-1. Install Python 3.9 or newer from [python.org](https://www.python.org/downloads/).
-2. `py -m pip install mutagen` (reads audio tags and running times; recommended).
-3. Double-click `shelf_sweeper.pyw`.
-
-To make a single `ShelfSweeper.exe` with the icon, double-click `build_exe.bat`.
-
-**Or skip Python:** each [release](https://github.com/gmwestrup/shelf-sweeper/releases) has `ShelfSweeper.exe`
-on its own, and `shelf-sweeper-windows-vX.Y.zip` with the exe, the user guide and the script.
-A `shelf-sweeper-docker-vX.Y.zip` with the Docker files is there too.
-
-Step by step instructions: [docs/USER_GUIDE.txt](docs/USER_GUIDE.txt).
-
-## Web version (Docker)
-
-The container shows the same scan → preview → copy workflow in a browser on port **8066**.
-
-```yaml
-services:
-  shelf-sweeper:
-    image: ghcr.io/gmwestrup/shelf-sweeper:latest
-    container_name: shelf-sweeper
-    restart: unless-stopped
-    ports:
-      - "8066:8066"
-    environment:
-      - PUID=1000          # the copied books will belong to this user
-      - PGID=100
-      - UMASK=002
-      - TZ=Etc/UTC                 # your time zone, e.g. America/Chicago
-      # - APP_PASSWORD=change-me
-    volumes:
-      - /path/to/messy-audiobooks:/library   # messy folders (add :ro if you only copy)
-      - /path/to/clean-library:/clean         # the clean library is written here
-      - ./config:/config                            # remembers your options
+```
+py -m pip install mutagen
+py windows\shelf_sweeper.pyw
 ```
 
-**Portainer:** Stacks → Add stack → paste the file above → Deploy. Then open `http://<nas-ip>:8066`.
+`mutagen` reads audio tags and running times. It is optional but recommended. To build your own exe,
+double-click `windows\build_exe.bat`.
+
+**Docker / NAS:** copy [`docker/docker-compose.yml`](docker/docker-compose.yml), change the two
+`/path/to/...` lines to your folders, then:
+
+```
+docker compose up -d
+```
+
+Open `http://<nas-ip>:8066`. In Portainer: **Stacks → Add stack**, paste the file, **Deploy**.
+[`docker/INSTALL.md`](docker/INSTALL.md) explains every setting.
 
 | Setting | Default | |
 |---|---|---|
-| `/library` | | the messy folders to sort. Mount read-only (`:ro`) unless you use Move |
-| `/clean` | | where Author / Series / Title is written. Point Audiobookshelf at it |
+| `/library` | | the messy folders, mounted read-only (`:ro`) |
+| `/clean` | | where Author / Series / Title is written; point Audiobookshelf at it |
 | `/config` | | saved options |
 | `PORT` | `8066` | web port inside the container |
-| `PUID` / `PGID` | `0` | owner of the copied files. Use your NAS user so Audiobookshelf can read them |
+| `PUID` / `PGID` | `0` | owner of the copied files: use your NAS user so Audiobookshelf can read them |
 | `UMASK` | `002` | permissions for new files |
 | `APP_PASSWORD` | | if set, the browser asks for it (any user name) |
 
-Using it:
+## Usage
 
-1. Choose **Audiobooks** or **Ebooks**. Browse into `/library` and press **+ Add** on each folder to sort.
-2. Pick the folder inside `/clean` where the books should go.
-3. Press **Scan**. Click a row to fix its author, series, number or title. Tick or untick rows, or
-   filter by **Held**, **Can't sort** or **Duplicates**.
-4. Press **Copy books**. A CSV report is saved in the clean folder, and **Download CSV** gets the preview
-   at any time.
+1. Choose **Audiobooks** or **Ebooks** and add the messy folders (web: browse into `/library` and press **+ Add**).
+2. Choose an empty destination folder (web: a folder inside `/clean`).
+3. Press **Scan**. Every book shows where it will go and why. Click (web) or double-click (Windows) a row
+   to fix its author, series, number or title; tick or untick rows; filter by **Held**, **Can't sort** or
+   **Duplicates**.
+4. Press **Copy**. A CSV report of every book is saved in the destination.
 
-Build it yourself instead of pulling: remove the `#` before `build: .` in `docker-compose.yml` and run
-`docker compose up -d --build`. The Docker zip on each release has everything needed for that.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/web-preview-dark.png">
+  <img src="docs/images/web-preview.png" alt="Screenshot of the web edition after a scan">
+</picture>
+
+The full guide to every option is [`windows/USER_GUIDE.txt`](windows/USER_GUIDE.txt).
+
+## How it sorts books
+
+1. **Find the books.** Each folder of audio files is a book. Disc and part folders (`CD1`, `CD2`,
+   `Part 1 of 2`, `[01]`…`[05]`) are joined into one book; a folder holding one whole book per file
+   (`000 Encounter.mp3`, `001 Pilgrimage To Hell.mp3`) is split. Ebooks are one book per file, with other
+   formats of the same book kept together.
+2. **Read the names.** Author, series, number and title are worked out from the tags inside the files,
+   the folder layout (`Author/Series/Title`), and the folder and file names (`Author - Series 01 - Title`,
+   `Series #1. Title`, `Title (Series Book 1)`…). Bitrates,
+   "Unabridged", "read by …", publisher tags and the author's name repeated in the title are removed.
+   Author names are tidied (`Rowling, J.K.` → `J. K. Rowling`). Optional: confirm series and numbers on
+   Audible.
+3. **Decide what is safe to file.** A book whose author or title is only a guess is **Held**: left
+   unticked until you fix it or tick it. A name nobody could sort (a folder name as the author, "Side A"
+   as the title) is **Can't sort** and also left unticked, so nothing lands in the wrong place.
+4. **Find duplicates.** Two copies of the same book (same author, title and number) are compared and the
+   best one is kept: the complete copy, then the one with full metadata, then the single-file M4B, then
+   the larger one. Different books whose files happen to have the same names are never merged. A BBC radio
+   drama is kept apart from the full reading of the same book. Books already in the destination are skipped.
+5. **Copy.** Each file is written to a temporary `.part` file, its size is checked, and only then is it
+   renamed into place. Tracks are renumbered in play order and `metadata.json` / `metadata.opf` are written.
+
+## Safety
+
+- **Scan never writes anything.** The preview is built in memory.
+- **Copy only reads your originals.** In Docker the messy folder is mounted read-only.
+- **Move is opt-in.** It deletes each original only after its new copy is complete and the same size,
+  then removes source folders that are left empty. In Move mode, spare copies (duplicates, other formats,
+  books already in the library) are moved to a `<destination> - Duplicates` folder, never deleted.
+- **Online lookup is off by default.** When you turn on the Audible lookup, it sends book titles and
+  authors to Audible's public catalogue API. Nothing else goes online.
+- The web edition has no user accounts. Keep it on your home network; see [SECURITY.md](SECURITY.md).
+
+Before a big Move, test on a copy of a few folders, and keep a backup.
 
 ## Repository
 
 ```
-shelf_sweeper.pyw        engine + desktop app (Tkinter)
-shelf_sweeper_web.py     web version (Flask), uses the same engine
-web/index.html           the web page
-assets/                  logo and icons (SVG sources, PNG, ICO)
-docs/                    user guide and the pictures in this README
-tests_shelf_sweeper.py   211 checks against made-up folders: python tests_shelf_sweeper.py
-Dockerfile, docker-compose.yml, docker-entrypoint.sh
-.github/workflows/       tests, Docker image to ghcr.io, exe and zips on each release tag
+windows/                 Windows edition: shelf_sweeper.pyw, build_exe.bat, user guide
+docker/                  Docker edition: same shelf_sweeper.pyw, web app, Dockerfile, compose
+assets/                  logo, icon, workflow diagram and example output
+docs/images/             screenshots used in this README
+tests/test_smoke.py      run: python tests/test_smoke.py  (also runs tests/test_regressions.py)
+tools/                   bump_version.py, changelog_section.py
+.github/workflows/       CI, automatic releases, Docker image
 ```
 
-Releases: change `APP_VERSION` in `shelf_sweeper.pyw`, commit, then tag `vX.Y` and push the tag. GitHub
-builds `ghcr.io/gmwestrup/shelf-sweeper:latest` and `:X.Y`, and attaches `ShelfSweeper.exe`,
-`shelf-sweeper-windows-vX.Y.zip` and `shelf-sweeper-docker-vX.Y.zip` to the release.
+## Contributing, security and releases
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): the most useful contribution is a real (anonymized) folder layout
+  that gets sorted wrong.
+- [SECURITY.md](SECURITY.md): what the tool changes, how to keep it safe, how to report a problem.
+- [CHANGELOG.md](CHANGELOG.md): what changed in each version.
+- [RELEASING.md](RELEASING.md): how a new version is released (automatically, from a version bump).
 
 ## License
 

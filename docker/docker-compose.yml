@@ -11,9 +11,9 @@ services:
       - PUID=1000          # owner of the copied books (your NAS user id: run `id` over SSH)
       - PGID=100
       - UMASK=002
-      - TZ=Etc/UTC                 # your time zone, e.g. America/Chicago
-      # - APP_PASSWORD=change-me     # optional login (any user name)
+      - TZ=Etc/UTC         # your time zone, e.g. America/Chicago
+      # - APP_PASSWORD=change-me   # optional password prompt (any user name)
     volumes:
-      - /path/to/messy-audiobooks:/library        # the messy folders (add :ro if you only copy)
-      - /path/to/clean-library:/clean              # Author / Series / Title goes here
-      - ./config:/config                                 # remembers your options
+      - /path/to/messy-audiobooks:/library:ro     # the messy folders - read-only; remove :ro only to use Move
+      - /path/to/clean-library:/clean             # Author / Series / Title goes here
+      - ./config:/config                          # remembers your options

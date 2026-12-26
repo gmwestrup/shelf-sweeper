@@ -1,0 +1,142 @@
+name: Release
+
+# Automatic releases - no manual tagging.
+#   Run `python tools/bump_version.py X.Y.Z` (or edit APP_VERSION in BOTH windows/shelf_sweeper.pyw
+#   and docker/shelf_sweeper.pyw, the README badge and CHANGELOG.md), commit, push to main. Then:
+#     1. checks every version spot agrees and is X.Y.Z,
+#     2. stops quietly if release / tag vX.Y.Z already exists (so ordinary pushes are harmless),
+#     3. runs the smoke test,
+#     4. builds shelf-sweeper-vX.Y.Z.zip, shelf-sweeper-windows-vX.Y.Z.zip and
+#        shelf-sweeper-docker-vX.Y.Z.zip (each opens into a "shelf-sweeper" folder),
+#     5. creates release + tag vX.Y.Z with notes from CHANGELOG.md,
+#     6. starts the Docker image publish for the tag, and builds and attaches ShelfSweeper.exe.
+#   A failed run publishes nothing, so "Re-run all jobs" is always safe.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "windows/shelf_sweeper.pyw"
+      - "docker/shelf_sweeper.pyw"
+  workflow_dispatch:
+
+permissions:
+  contents: write     # create the tag + release, upload the exe
+  actions: write      # start the Docker image publish for the new tag
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      exists: ${{ steps.v.outputs.exists }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Read and check the version
+        id: v
+        run: |
+          ver() { grep -m1 -E '^APP_VERSION = "' "$1" | sed -E 's/.*"([^"]+)".*/\1/'; }
+          W=$(ver windows/shelf_sweeper.pyw); D=$(ver docker/shelf_sweeper.pyw)
+          B=$(grep -m1 -oE 'badge/version-[^-]+-' README.md | sed -E 's/badge\/version-(.*)-/\1/')
+          if [ "$W" != "$D" ] || [ "$W" != "$B" ]; then
+            echo "::error::Version mismatch: windows=$W docker=$D README badge=$B - run: python tools/bump_version.py X.Y.Z"; exit 1
+          fi
+          if ! [[ "$W" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::APP_VERSION '$W' is not X.Y.Z"; exit 1
+          fi
+          echo "version=$W" >> "$GITHUB_OUTPUT"
+          if gh release view "v$W" >/dev/null 2>&1 || git rev-parse -q --verify "refs/tags/v$W" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release v$W already exists - nothing to do."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "Will create release v$W"
+          fi
+
+      - uses: actions/setup-python@v6
+        if: steps.v.outputs.exists == 'false'
+        with:
+          python-version: "3.12"
+
+      - name: Smoke test before releasing
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          pip install -r docker/requirements.txt
+          python tests/test_smoke.py
+
+      - name: Write the release notes
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          python tools/changelog_section.py "$V" > notes.md      # fails if CHANGELOG.md has no [V] section
+          {
+            echo ""
+            echo "---"
+            echo "**Downloads**"
+            echo "- \`ShelfSweeper.exe\` - Windows, nothing to install (added a few minutes after the release appears)"
+            echo "- \`shelf-sweeper-windows-v$V.zip\` - Windows edition: the app, user guide and exe build script"
+            echo "- \`shelf-sweeper-docker-v$V.zip\` - Docker / NAS edition: Dockerfile, docker-compose.yml, web app"
+            echo "- \`shelf-sweeper-v$V.zip\` - the whole repository"
+            echo ""
+            echo "**Docker image:** \`ghcr.io/${{ github.repository_owner }}/shelf-sweeper:$V\`"
+          } >> notes.md
+          cat notes.md
+
+      - name: Build the download zips
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          mkdir -p dist
+          # Every zip opens into a plain "shelf-sweeper" folder; the version is only in the file name.
+          git archive --format=zip --prefix="shelf-sweeper/" -o "dist/shelf-sweeper-v$V.zip" HEAD
+          git archive --format=zip --prefix="shelf-sweeper/" --add-file=LICENSE -o "dist/shelf-sweeper-windows-v$V.zip" HEAD:windows
+          git archive --format=zip --prefix="shelf-sweeper/" --add-file=LICENSE -o "dist/shelf-sweeper-docker-v$V.zip" HEAD:docker
+          ls -l dist
+
+      - name: Create the release
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          gh release create "v$V" dist/*.zip \
+            --title "Shelf Sweeper v$V" \
+            --notes-file notes.md \
+            --target "$GITHUB_SHA"
+
+      - name: Publish the versioned Docker image
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          # Tags created with the built-in token do not trigger other workflows,
+          # so start the image build for the new tag explicitly.
+          gh workflow run docker-publish.yml --ref "v${{ steps.v.outputs.version }}"
+
+  exe:
+    needs: release
+    if: needs.release.outputs.exists == 'false'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Build ShelfSweeper.exe
+        run: |
+          pip install pyinstaller -r windows/requirements.txt
+          pyinstaller --onefile --windowed --name ShelfSweeper --icon windows/icon.ico --hidden-import mutagen windows/shelf_sweeper.pyw
+
+      - name: Attach the exe to the release
+        run: gh release upload "v${{ needs.release.outputs.version }}" dist/ShelfSweeper.exe --clobber

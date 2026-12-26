@@ -21,7 +21,7 @@ if exist "dist\ShelfSweeper.exe" (
   exit /b 1
 )
 echo Building...
-py -m PyInstaller --onefile --windowed --name ShelfSweeper --icon assets\icon.ico --hidden-import mutagen shelf_sweeper.pyw
+py -m PyInstaller --onefile --windowed --name ShelfSweeper --icon icon.ico --hidden-import mutagen shelf_sweeper.pyw
 if errorlevel 1 goto fail
 echo.
 echo Done. Your program is:  %~dp0dist\ShelfSweeper.exe

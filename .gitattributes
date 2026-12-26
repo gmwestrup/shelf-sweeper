@@ -1,6 +1,8 @@
 * text=auto
 *.sh text eol=lf
 Dockerfile text eol=lf
+*.pyw text eol=lf
 *.bat text eol=crlf
+windows/*.txt text eol=crlf
 *.png binary
 *.ico binary
