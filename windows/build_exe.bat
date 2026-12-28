@@ -1,6 +1,6 @@
 @echo off
 REM Builds ShelfSweeper.exe (single file, no console window).
-REM Needs Python 3.9+ from python.org (with the "py" launcher).
+REM Needs Python 3.10+ from python.org (with the "py" launcher).
 cd /d "%~dp0"
 echo Installing build tools and mutagen (audio tag / runtime support)...
 py -m pip install --upgrade pyinstaller mutagen

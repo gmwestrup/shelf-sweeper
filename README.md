@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-E0A23A"></a>
-  <img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-1D5662">
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-1D5662">
   <a href="https://github.com/gmwestrup/shelf-sweeper/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/gmwestrup/shelf-sweeper/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Windows and Docker" src="https://img.shields.io/badge/editions-Windows%20%7C%20Docker-1D5662">
   <a href="CHANGELOG.md"><img alt="Version 3.9.1" src="https://img.shields.io/badge/version-3.9.1-E0A23A"></a>
@@ -61,7 +61,7 @@ Audiobookshelf and Calibre read it ("Sword of Truth #1").
 **Windows, no Python:** download `ShelfSweeper.exe` from the
 [latest release](https://github.com/gmwestrup/shelf-sweeper/releases/latest) and double-click it.
 
-**Windows, with Python 3.9+:**
+**Windows, with Python 3.10+:**
 
 ```
 py -m pip install mutagen

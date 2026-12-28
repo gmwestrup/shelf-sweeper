@@ -7,7 +7,7 @@ The desktop app. Everything happens on your PC; nothing is uploaded.
 **No Python?** Download `ShelfSweeper.exe` from the
 [latest release](https://github.com/gmwestrup/shelf-sweeper/releases/latest) and double-click it.
 
-**With Python 3.9 or newer** ([python.org](https://www.python.org/downloads/)):
+**With Python 3.10 or newer** ([python.org](https://www.python.org/downloads/)):
 
 1. Double-click `install-requirements.bat` once. It installs `mutagen`, which reads audio tags and running times. Optional, but recommended.
 2. Double-click `shelf_sweeper.pyw`.

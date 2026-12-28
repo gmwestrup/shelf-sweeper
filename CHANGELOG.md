@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 - The repository is now laid out in two editions that share one engine: `windows/` (desktop app, exe build) and `docker/` (web version, Dockerfile, compose). `tests/test_smoke.py` checks that the shared files are identical.
 - Automatic releases: changing the version and pushing to `main` builds `shelf-sweeper-vX.Y.Z.zip`, `shelf-sweeper-windows-vX.Y.Z.zip`, `shelf-sweeper-docker-vX.Y.Z.zip` and `ShelfSweeper.exe`, creates the GitHub release from this changelog, and publishes the Docker image. No manual tagging.
-- CI on Python 3.9 and 3.12 for every push and pull request.
+- CI on Python 3.10 and 3.12 for every push and pull request.
 - `tools/bump_version.py` (updates every version spot and this changelog) and `tools/changelog_section.py`.
 - `CONTRIBUTING.md`, `SECURITY.md`, `RELEASING.md`, issue templates (bug, feature, wrong author / series / title) and a pull request template.
 - Workflow diagram and example output images in `assets/`.
@@ -18,12 +18,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 - `docker-compose.yml` mounts the messy folder read-only (`:ro`). Remove `:ro` only to use Move.
 - The user guide moved to `windows/USER_GUIDE.txt`; the regression checks moved to `tests/test_regressions.py`.
+- Python 3.10 or newer is now the supported minimum (was 3.9).
 
 ### Removed
 - The `tests.yml` and `release-exe.yml` workflows (replaced by `ci.yml` and `release.yml`).
-
-### Fixed
-- The regression suite's crash report works on Python 3.9.
 
 ## [3.9.1] - 2026-12-25
 

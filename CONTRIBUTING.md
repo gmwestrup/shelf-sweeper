@@ -19,7 +19,7 @@ test. The preview CSV ("Save preview…" or **Download CSV**) is just as good.
 
 - `windows/shelf_sweeper.pyw` is the whole engine plus the Windows window. `docker/shelf_sweeper_web.py`
   is the web app around the same engine, and `docker/web/index.html` is the browser page.
-- Run `python tests/test_smoke.py` before opening a pull request. CI runs it on Python 3.9 and 3.12.
+- Run `python tests/test_smoke.py` before opening a pull request. CI runs it on Python 3.10 and 3.12.
 - Any parser change needs a test: add a case to `tests/test_regressions.py` built from the layout that was
   wrong (the tests make tiny fake files in a temporary folder).
 
@@ -38,7 +38,7 @@ test. The preview CSV ("Save preview…" or **Download CSV**) is just as good.
 7. **No network access unless the user turns on the Audible lookup.**
 8. **Only folders inside the one being scanned are read** for names; never the folders above it.
 9. **The engine needs only the Python standard library**, plus `mutagen` as an optional extra, and runs on
-   Python 3.9.
+   Python 3.10 or newer.
 10. **Version numbers agree everywhere.** Use `python tools/bump_version.py X.Y.Z`.
 
 ## What NOT to send

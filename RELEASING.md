@@ -24,7 +24,7 @@ There is no manual tagging.
 
 | When | Workflow | What it does |
 |---|---|---|
-| Every push to `main`, every pull request | **CI** | Byte-compiles, runs `tests/test_smoke.py` on Python 3.9 and 3.12, validates the workflow and compose files, checks every version spot agrees and `CHANGELOG.md` has a section for the version. |
+| Every push to `main`, every pull request | **CI** | Byte-compiles, runs `tests/test_smoke.py` on Python 3.10 and 3.12, validates the workflow and compose files, checks every version spot agrees and `CHANGELOG.md` has a section for the version. |
 | A push to `main` that changes `windows/shelf_sweeper.pyw` or `docker/shelf_sweeper.pyw` | **Release** | Checks the versions agree and are `X.Y.Z`. If release `vX.Y.Z` already exists it stops there, so ordinary pushes are harmless. Otherwise: runs the smoke test, takes the release notes from the `CHANGELOG.md` section, builds `shelf-sweeper-vX.Y.Z.zip`, `shelf-sweeper-windows-vX.Y.Z.zip` and `shelf-sweeper-docker-vX.Y.Z.zip`, creates release and tag `vX.Y.Z`, starts the Docker image build, and builds and attaches `ShelfSweeper.exe`. |
 | A push to `main` that changes `docker/`, or a new `v*` tag | **Publish Docker image** | Builds `docker/Dockerfile` for amd64 and arm64 and pushes `ghcr.io/gmwestrup/shelf-sweeper:latest` (from `main`) or `:X.Y.Z` and `:X.Y` (from the tag). |
 
